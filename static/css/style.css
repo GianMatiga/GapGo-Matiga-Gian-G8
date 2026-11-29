@@ -87,3 +87,32 @@ th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--border
   dl { grid-template-columns: 1fr; }
   .hero h1 { font-size: 1.75rem; }
 }
+
+/* ---- Phase 2 additions ---- */
+input[type=date], input[type=time], input[type=number], select, textarea {
+  width: 100%; padding: .55rem .7rem; border: 1px solid var(--border); border-radius: 6px; font: inherit; background: #fff;
+}
+input[type=date]:focus-visible, input[type=time]:focus-visible, input[type=number]:focus-visible,
+select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.narrow-wide { max-width: 640px; margin-left: auto; margin-right: auto; }
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.page-head h1 { margin: 0; }
+.filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.filters input[type=text] { flex: 1 1 220px; width: auto; }
+.filters select { flex: 0 1 200px; width: auto; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.row h3 { margin: 0 0 .25rem; }
+.row p { margin: 0; }
+.row-actions, .actions-left { display: flex; gap: .5rem; flex-wrap: wrap; }
+.badge { display: inline-block; font-size: .75rem; font-weight: 600; padding: .1rem .5rem; border-radius: 999px; background: var(--ok-bg); color: var(--ok-text); vertical-align: middle; }
+.badge-off { background: #eceff0; color: var(--muted); }
+.badge-warn { background: #fff3d6; color: #7a5600; }
+.badge-bad { background: var(--error-bg); color: var(--error-text); }
+.btn-danger { background: #b42318; border-color: #b42318; }
+.btn-danger:hover { background: #8f1c13; }
+.tabs { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.tabs a { padding: .3rem .8rem; border: 1px solid var(--border); border-radius: 999px; text-decoration: none; color: var(--text); background: var(--surface); }
+.tabs a.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+input[type=checkbox] { width: auto; margin-right: .4rem; }
+.inline-form { display: inline; margin: 0; }
+@media (max-width: 480px) { .row { flex-direction: column; align-items: flex-start; } }

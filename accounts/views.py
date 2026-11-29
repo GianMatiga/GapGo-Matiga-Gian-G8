@@ -7,6 +7,8 @@ from django.views.decorators.http import require_POST
 
 from .decorators import role_required
 from .forms import ProfileForm, RegisterForm
+from places.models import Place
+
 from .models import User
 
 
@@ -73,6 +75,7 @@ def admin_dashboard(request):
     context = {
         "student_count": User.objects.filter(role=User.Role.STUDENT).count(),
         "admin_count": User.objects.filter(role=User.Role.ADMIN).count(),
+        "place_count": Place.objects.count(),
         "recent_students": User.objects.filter(role=User.Role.STUDENT).order_by("-date_joined")[:5],
     }
     return render(request, "accounts/admin_dashboard.html", context)
