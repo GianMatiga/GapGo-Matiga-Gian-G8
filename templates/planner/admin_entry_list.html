@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}All free time | GapGo{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Student free time</h1></div>
+<p class="muted">Read-only overview of what students have planned.</p>
+
+<form method="get" class="filters">
+  <input type="text" name="q" value="{{ q }}" placeholder="Search by student name or username">
+  <select name="status">
+    <option value="">All statuses</option>
+    <option value="planned" {% if status == "planned" %}selected{% endif %}>Planned</option>
+    <option value="done" {% if status == "done" %}selected{% endif %}>Done</option>
+    <option value="cancelled" {% if status == "cancelled" %}selected{% endif %}>Cancelled</option>
+  </select>
+  <button type="submit" class="btn">Filter</button>
+  {% if q or status %}<a class="btn btn-outline" href="{% url 'planner:admin_list' %}">Clear</a>{% endif %}
+</form>
+
+<div class="card">
+  {% if entries %}
+    <table>
+      <thead><tr><th>Student</th><th>Date</th><th>Time</th><th>Activity</th><th>Place</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for entry in entries %}
+          <tr>
+            <td>{{ entry.user.username }}</td>
+            <td>{{ entry.date|date:"M j, Y" }}</td>
+            <td>{{ entry.start_time|time:"g:i A" }} ({{ entry.duration_minutes }} min)</td>
+            <td>{{ entry.category.name }}</td>
+            <td>{{ entry.selected_place.name|default:"-" }}</td>
+            <td>{{ entry.get_status_display }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">No free time entries match.</p>
+  {% endif %}
+</div>
+{% endblock %}
