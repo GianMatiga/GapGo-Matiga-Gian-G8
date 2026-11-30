@@ -1,0 +1,3 @@
+{% if entry.status == "planned" %}<span class="badge">Planned</span>
+{% elif entry.status == "done" %}<span class="badge badge-off">Done</span>
+{% else %}<span class="badge badge-bad">Cancelled</span>{% endif %}
