@@ -20,6 +20,26 @@
 </div>
 
 <div class="card">
+  <h3>Most saved places</h3>
+  {% for place in top_places %}
+    <p><a href="{% url 'places:detail' place.pk %}">{{ place.name }}</a> <span class="muted">&middot; saved by {{ place.saves }} student{{ place.saves|pluralize }}</span></p>
+  {% empty %}
+    <p class="muted">No places have been saved yet.</p>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <h3>Latest reviews</h3>
+  {% for review in recent_reviews %}
+    <p><a href="{% url 'places:detail' review.place.pk %}">{{ review.place.name }}</a>
+      <span class="badge">{{ review.rating }}/5</span>
+      <span class="muted">by {{ review.user.username }}</span></p>
+  {% empty %}
+    <p class="muted">No reviews yet.</p>
+  {% endfor %}
+</div>
+
+<div class="card">
   <h3>Newest students</h3>
   {% if recent_students %}
     <table>

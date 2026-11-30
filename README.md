@@ -25,12 +25,25 @@ How recommendations work: a place is suggested when it matches the chosen activi
 
 Validation rules include: free time of 15 to 480 minutes, must end before midnight, must not already be over, must not overlap another of the student's entries, and opening hours must be complete and in order.
 
+**Extra feature: Favorites**
+- Students save places with one click (Save / Saved) from the places list or a place page, and see them on `/favorites/`
+- Saved places are linked to the student (one save per place), and removing a save is one click
+- The student dashboard shows how many places they saved; the admin dashboard shows the most saved places
+
+**Extra feature: Reviews and ratings**
+- After a student marks a free time at a place as done, they can rate the place from 1 to 5 and add a short comment
+- One review per student per place; students can edit or delete their own review at `/reviews/`
+- Place pages and lists show the average rating; admins can delete any review to remove inappropriate content
+- The student dashboard shows how many reviews they wrote; the admin dashboard shows the latest reviews
+
 ### Data model
 - `User` (accounts) 1 – N `FreeTimeEntry` (planner)
 - `Category` (places) 1 – N `Place` (places)
 - `Category` 1 – N `FreeTimeEntry`
 - `Place` 1 – N `FreeTimeEntry` (chosen place)
 - `User` 1 – N `Place` (admin who added it)
+- `User` 1 – N `Favorite` – N 1 `Place` (a student saving a place)
+- `User` 1 – N `Review` – N 1 `Place` (a student rating a place)
 
 ## Setup
 
@@ -60,6 +73,8 @@ Students sign up at `/register/`. Admins are created with `createsuperuser`.
 | `/free-time/all/` | Admin: all students' free time |
 | `/places/` | Everyone logged in: browse and search places |
 | `/places/new/` | Admin: add a place |
+| `/favorites/` | Student: saved places |
+| `/reviews/` | Student: my reviews |
 
 ## Git workflow
 - `main`: stable code only

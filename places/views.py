@@ -1,19 +1,31 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import Q
+from django.db.models import Avg, Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from accounts.decorators import role_required
 from accounts.models import User
 
+from favorites.models import Favorite
+from reviews.models import Review
+
 from .forms import PlaceForm
 from .models import Category, Place
 
 
+def _favorite_ids(user):
+    """IDs of places this student saved (empty for admins)."""
+    if user.is_admin_role:
+        return set()
+    return set(Favorite.objects.filter(user=user).values_list("place_id", flat=True))
+
+
 def _visible_places(user):
     """Students only see active places. Admins see everything."""
-    places = Place.objects.select_related("category")
+    places = Place.objects.select_related("category").annotate(
+        avg_rating=Avg("reviews__rating"), review_count=Count("reviews", distinct=True)
+    )
     if not user.is_admin_role:
         places = places.filter(is_active=True)
     return places
@@ -33,14 +45,29 @@ def place_list(request):
         "categories": Category.objects.all(),
         "q": q,
         "selected_category": category,
+        "favorite_ids": _favorite_ids(request.user),
     }
     return render(request, "places/place_list.html", context)
 
 
 @login_required
 def place_detail(request, pk):
+    from reviews.views import student_has_visited  # imported here to avoid a circular import
+
     place = get_object_or_404(_visible_places(request.user), pk=pk)
-    return render(request, "places/place_detail.html", {"place": place})
+    my_review = None
+    can_review = False
+    if not request.user.is_admin_role:
+        my_review = Review.objects.filter(user=request.user, place=place).first()
+        can_review = my_review is None and student_has_visited(request.user, place)
+    context = {
+        "place": place,
+        "favorite_ids": _favorite_ids(request.user),
+        "reviews": place.reviews.select_related("user"),
+        "my_review": my_review,
+        "can_review": can_review,
+    }
+    return render(request, "places/place_detail.html", context)
 
 
 @role_required(User.Role.ADMIN)

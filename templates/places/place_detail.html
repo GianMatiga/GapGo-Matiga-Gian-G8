@@ -21,7 +21,36 @@
     {% if user.is_admin_role %}
       <a class="btn" href="{% url 'places:update' place.pk %}">Edit</a>
       <a class="btn btn-outline" href="{% url 'places:delete' place.pk %}">Delete</a>
+    {% else %}
+      {% include "favorites/_save_button.html" %}
     {% endif %}
   </div>
+</div>
+
+<div class="card narrow-wide">
+  <h3>Reviews</h3>
+  <p class="muted">
+    {% if place.review_count %}{{ place.avg_rating|floatformat:1 }}/5 from {{ place.review_count }} review{{ place.review_count|pluralize }}{% else %}No reviews yet.{% endif %}
+  </p>
+
+  {% if not user.is_admin_role %}
+    {% if my_review %}
+      <p><a class="btn btn-outline btn-small" href="{% url 'reviews:update' my_review.pk %}">Edit your review</a></p>
+    {% elif can_review %}
+      <p><a class="btn btn-small" href="{% url 'reviews:create' place.pk %}">Write a review</a></p>
+    {% else %}
+      <p class="muted">You can review this place after you mark a free time here as done.</p>
+    {% endif %}
+  {% endif %}
+
+  {% for review in reviews %}
+    <div class="review">
+      <strong>{{ review.user.first_name|default:review.user.username }}</strong>
+      <span class="badge">{{ review.rating }}/5</span>
+      <span class="muted">{{ review.updated_at|date:"M j, Y" }}</span>
+      {% if review.comment %}<p>{{ review.comment }}</p>{% endif %}
+      {% if user.is_admin_role %}<a href="{% url 'reviews:delete' review.pk %}">Delete review</a>{% endif %}
+    </div>
+  {% endfor %}
 </div>
 {% endblock %}
