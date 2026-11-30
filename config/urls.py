@@ -9,6 +9,7 @@ urlpatterns = [
     path("free-time/", include("planner.urls")),
     path("favorites/", include("favorites.urls")),
     path("reviews/", include("reviews.urls")),
+    path("reports/", include("reports.urls")),
     path("", include("accounts.urls")),
 ]
 

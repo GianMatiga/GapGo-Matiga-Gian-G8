@@ -36,6 +36,12 @@ Validation rules include: free time of 15 to 480 minutes, must end before midnig
 - Place pages and lists show the average rating; admins can delete any review to remove inappropriate content
 - The student dashboard shows how many reviews they wrote; the admin dashboard shows the latest reviews
 
+**Extra feature: Report incorrect place information**
+- Students tap Report a problem on a place (wrong address, hours, walking time, closed, or other) and describe it
+- A student cannot send the same open report twice for one place, and can edit or delete a report until the admin handles it
+- Admins review reports at `/reports/manage/`, mark them resolved or dismissed with a note (a note is required when dismissing), and can jump to the place to fix it
+- Students see the admin's reply under My reports; dashboards show report counts
+
 ### Data model
 - `User` (accounts) 1 – N `FreeTimeEntry` (planner)
 - `Category` (places) 1 – N `Place` (places)
@@ -44,6 +50,7 @@ Validation rules include: free time of 15 to 480 minutes, must end before midnig
 - `User` 1 – N `Place` (admin who added it)
 - `User` 1 – N `Favorite` – N 1 `Place` (a student saving a place)
 - `User` 1 – N `Review` – N 1 `Place` (a student rating a place)
+- `User` 1 – N `PlaceReport` – N 1 `Place` (a student reporting a problem; the admin who handled it is also a `User`)
 
 ## Setup
 
@@ -75,6 +82,8 @@ Students sign up at `/register/`. Admins are created with `createsuperuser`.
 | `/places/new/` | Admin: add a place |
 | `/favorites/` | Student: saved places |
 | `/reviews/` | Student: my reviews |
+| `/reports/` | Student: my reports |
+| `/reports/manage/` | Admin: review reports |
 
 ## Git workflow
 - `main`: stable code only

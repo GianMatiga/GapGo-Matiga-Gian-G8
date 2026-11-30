@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Review report | GapGo{% endblock %}
+{% block content %}
+<div class="card narrow-wide">
+  <h2>{{ report.place.name }} {% include "reports/_status_badge.html" %}</h2>
+  <dl>
+    <dt>Problem</dt><dd>{{ report.get_issue_type_display }}</dd>
+    <dt>Details</dt><dd>{{ report.description }}</dd>
+    <dt>Reported by</dt><dd>{{ report.user.username }} on {{ report.created_at|date:"M j, Y" }}</dd>
+    {% if report.handled_by %}<dt>Handled by</dt><dd>{{ report.handled_by.username }}</dd>{% endif %}
+  </dl>
+  <p>
+    <a href="{% url 'places:detail' report.place.pk %}">View place</a> &middot;
+    <a href="{% url 'places:update' report.place.pk %}">Edit place details</a>
+  </p>
+</div>
+
+<div class="card narrow-wide">
+  <h3>Your decision</h3>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "accounts/_form_fields.html" %}
+    <button type="submit" class="btn">Save decision</button>
+    <a class="btn btn-outline" href="{% url 'reports:admin_list' %}">Back</a>
+  </form>
+</div>
+{% endblock %}

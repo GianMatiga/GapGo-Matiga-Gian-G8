@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     "planner",
     "favorites",
     "reviews",
+    "reports"
 ]
 
 MIDDLEWARE = [

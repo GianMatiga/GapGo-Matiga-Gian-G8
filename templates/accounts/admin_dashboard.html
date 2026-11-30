@@ -8,6 +8,11 @@
   <div class="card"><h3>{{ student_count }}</h3><p class="muted">Students</p></div>
   <div class="card"><h3>{{ admin_count }}</h3><p class="muted">Admins</p></div>
   <div class="card">
+    <h3>{{ open_report_count }}</h3>
+    <p class="muted">Open place reports</p>
+    <a class="btn btn-outline btn-small" href="{% url 'reports:admin_list' %}">Review reports</a>
+  </div>
+  <div class="card">
     <h3>{{ entry_count }}</h3>
     <p class="muted">Planned free time entries</p>
     <a class="btn btn-outline btn-small" href="{% url 'planner:admin_list' %}">View all</a>
