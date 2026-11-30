@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}My reviews | GapGo{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>My reviews</h1>
+  <a class="btn btn-outline" href="{% url 'planner:list' %}">My free time</a>
+</div>
+
+{% for review in reviews %}
+  <div class="card row">
+    <div>
+      <h3><a href="{% url 'places:detail' review.place.pk %}">{{ review.place.name }}</a> <span class="badge">{{ review.rating }}/5</span></h3>
+      <p class="muted">{{ review.place.category.name }} &middot; {{ review.updated_at|date:"M j, Y" }}</p>
+      {% if review.comment %}<p>{{ review.comment }}</p>{% endif %}
+    </div>
+    <div class="row-actions">
+      <a class="btn btn-outline btn-small" href="{% url 'reviews:update' review.pk %}">Edit</a>
+      <a class="btn btn-outline btn-small" href="{% url 'reviews:delete' review.pk %}">Delete</a>
+    </div>
+  </div>
+{% empty %}
+  <div class="card">
+    <p class="muted">You have not reviewed any places yet. After you mark a free time as done, you can rate the place you went to.</p>
+    <a class="btn" href="{% url 'planner:list' %}">My free time</a>
+  </div>
+{% endfor %}
+{% endblock %}

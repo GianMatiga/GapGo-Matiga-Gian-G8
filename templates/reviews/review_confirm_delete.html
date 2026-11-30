@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Delete review | GapGo{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h2>Delete this review?</h2>
+  <p class="muted">{{ review.place.name }} &middot; {{ review.rating }}/5{% if user.is_admin_role %} &middot; by {{ review.user.username }}{% endif %}</p>
+  {% if review.comment %}<p>{{ review.comment }}</p>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Yes, delete</button>
+    <a class="btn btn-outline" href="{% url 'places:detail' review.place.pk %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}
