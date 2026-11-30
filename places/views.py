@@ -7,8 +7,17 @@ from django.views.decorators.http import require_POST
 from accounts.decorators import role_required
 from accounts.models import User
 
+from favorites.models import Favorite
+
 from .forms import PlaceForm
 from .models import Category, Place
+
+
+def _favorite_ids(user):
+    """IDs of places this student saved (empty for admins)."""
+    if user.is_admin_role:
+        return set()
+    return set(Favorite.objects.filter(user=user).values_list("place_id", flat=True))
 
 
 def _visible_places(user):
@@ -33,6 +42,7 @@ def place_list(request):
         "categories": Category.objects.all(),
         "q": q,
         "selected_category": category,
+        "favorite_ids": _favorite_ids(request.user),
     }
     return render(request, "places/place_list.html", context)
 
@@ -40,7 +50,7 @@ def place_list(request):
 @login_required
 def place_detail(request, pk):
     place = get_object_or_404(_visible_places(request.user), pk=pk)
-    return render(request, "places/place_detail.html", {"place": place})
+    return render(request, "places/place_detail.html", {"place": place, "favorite_ids": _favorite_ids(request.user)})
 
 
 @role_required(User.Role.ADMIN)

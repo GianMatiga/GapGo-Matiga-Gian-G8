@@ -21,6 +21,8 @@
     {% if user.is_admin_role %}
       <a class="btn" href="{% url 'places:update' place.pk %}">Edit</a>
       <a class="btn btn-outline" href="{% url 'places:delete' place.pk %}">Delete</a>
+    {% else %}
+      {% include "favorites/_save_button.html" %}
     {% endif %}
   </div>
 </div>
