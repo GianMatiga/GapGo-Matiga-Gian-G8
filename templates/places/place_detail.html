@@ -23,6 +23,7 @@
       <a class="btn btn-outline" href="{% url 'places:delete' place.pk %}">Delete</a>
     {% else %}
       {% include "favorites/_save_button.html" %}
+      <a class="btn btn-outline btn-small" href="{% url 'reports:create' place.pk %}">Report a problem</a>
     {% endif %}
   </div>
 </div>

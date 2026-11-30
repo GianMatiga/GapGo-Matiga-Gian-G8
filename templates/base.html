@@ -16,6 +16,7 @@
           <a href="{% url 'accounts:dashboard' %}">Dashboard</a>
           {% if user.is_admin_role %}
             <a href="{% url 'planner:admin_list' %}">Student free time</a>
+            <a href="{% url 'reports:admin_list' %}">Reports</a>
           {% else %}
             <a href="{% url 'planner:list' %}">My free time</a>
             <a href="{% url 'favorites:list' %}">Favorites</a>

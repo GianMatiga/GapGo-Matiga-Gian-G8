@@ -26,6 +26,11 @@
     <a class="btn btn-outline btn-small" href="{% url 'reviews:mine' %}">My reviews</a>
   </div>
   <div class="card">
+    <h3>{{ report_count }}</h3>
+    <p class="muted">Reports sent</p>
+    <a class="btn btn-outline btn-small" href="{% url 'reports:mine' %}">My reports</a>
+  </div>
+  <div class="card">
     <h3>My profile</h3>
     <p class="muted">Update your name, email, contact number, and photo.</p>
     <a class="btn btn-outline btn-small" href="{% url 'accounts:profile' %}">View profile</a>
