@@ -1,42 +1,474 @@
+
 {% extends "base.html" %}
-{% block title %}Student dashboard | GapGo{% endblock %}
+
+{% block title %}Student Dashboard | GapGo{% endblock %}
+
 {% block content %}
-<h1>Hi, {{ user.first_name|default:user.username }}</h1>
-<p class="muted">Student dashboard</p>
 
-<div class="grid">
-  <div class="card">
-    <h3>Find a place</h3>
-    <p class="muted">Add a free time gap and pick an activity. We will suggest places that fit.</p>
-    <a class="btn btn-small" href="{% url 'planner:create' %}">Add free time</a>
+<style>
+  .dashboard {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-bottom: 35px;
+  }
+
+  .dashboard-welcome {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 32px 35px;
+    margin-bottom: 28px;
+    border-radius: 20px;
+    background: linear-gradient(120deg, #142d52, #087f70);
+    color: white;
+  }
+
+  .dashboard-welcome h1 {
+    margin: 0 0 8px;
+    color: white;
+    font-size: clamp(1.7rem, 4vw, 2.3rem);
+  }
+
+  .dashboard-welcome p {
+    margin: 0;
+    color: rgba(255,255,255,.8);
+  }
+
+  .welcome-label {
+    display: inline-block;
+    margin-bottom: 10px;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #b9eee2;
+    text-transform: uppercase;
+  }
+
+  .welcome-icon {
+    width: 75px;
+    height: 75px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+    background: rgba(255,255,255,.13);
+    font-size: 2.3rem;
+  }
+
+  .dashboard-heading {
+    margin: 30px 0 16px;
+  }
+
+  .dashboard-heading h2 {
+    margin: 0 0 5px;
+    color: var(--text);
+    font-size: 1.3rem;
+  }
+
+  .dashboard-heading p {
+    margin: 0;
+    color: var(--muted);
+    font-size: .9rem;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .stat-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(20,45,82,.07);
+  }
+
+  .stat-icon {
+    width: 49px;
+    height: 49px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    font-size: 1.4rem;
+  }
+
+  .stat-icon.blue {
+    background: #e8efff;
+  }
+
+  .stat-icon.green {
+    background: #e0f3ef;
+  }
+
+  .stat-icon.orange {
+    background: #fff1df;
+  }
+
+  .stat-info h3 {
+    margin: 0 0 4px;
+    color: var(--text);
+    font-size: 1.65rem;
+  }
+
+  .stat-info p {
+    margin: 0;
+    color: var(--muted);
+    font-size: .85rem;
+  }
+
+  .stat-link {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: .82rem;
+    font-weight: 700;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .stat-link:hover {
+    text-decoration: underline;
+  }
+
+  .dashboard-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(260px, .8fr);
+    gap: 18px;
+    margin-top: 25px;
+  }
+
+  .dashboard-panel {
+    padding: 25px;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    background: var(--surface);
+  }
+
+  .panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .panel-heading h2 {
+    margin: 0;
+    color: var(--text);
+    font-size: 1.2rem;
+  }
+
+  .panel-heading a {
+    color: var(--accent);
+    font-size: .85rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .upcoming-list {
+    display: grid;
+    gap: 12px;
+  }
+
+  .upcoming-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-soft);
+  }
+
+  .date-icon {
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-size: 1.2rem;
+  }
+
+  .upcoming-info {
+    min-width: 0;
+  }
+
+  .upcoming-info a {
+    color: var(--text);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .upcoming-info a:hover {
+    color: var(--accent);
+  }
+
+  .upcoming-info p {
+    margin: 5px 0 0;
+    color: var(--muted);
+    font-size: .85rem;
+    overflow-wrap: anywhere;
+  }
+
+  .empty-state {
+    padding: 30px 15px;
+    text-align: center;
+  }
+
+  .empty-icon {
+    margin-bottom: 12px;
+    font-size: 2.2rem;
+  }
+
+  .empty-state h3 {
+    margin: 0 0 7px;
+    color: var(--text);
+    font-size: 1.05rem;
+  }
+
+  .empty-state p {
+    margin: 0 0 18px;
+    color: var(--muted);
+    font-size: .9rem;
+  }
+
+  .quick-actions {
+    display: grid;
+    gap: 12px;
+  }
+
+  .quick-action {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    transition: background .2s ease, border-color .2s ease;
+  }
+
+  .quick-action:hover {
+    background: var(--surface-soft);
+    border-color: var(--accent);
+  }
+
+  .quick-action-icon {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: var(--accent-light);
+    font-size: 1.2rem;
+  }
+
+  .quick-action strong {
+    display: block;
+    margin-bottom: 3px;
+    font-size: .92rem;
+  }
+
+  .quick-action small {
+    color: var(--muted);
+    font-size: .8rem;
+  }
+
+  @media (max-width: 850px) {
+    .stats-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-main {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .dashboard-welcome {
+      padding: 25px 20px;
+    }
+
+    .welcome-icon {
+      width: 55px;
+      height: 55px;
+      font-size: 1.7rem;
+    }
+
+    .stats-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .stat-card {
+      padding: 18px;
+    }
+
+    .dashboard-panel {
+      padding: 19px;
+    }
+  }
+</style>
+
+<div class="dashboard">
+
+  <section class="dashboard-welcome">
+    <div>
+      <span class="welcome-label">STUDENT DASHBOARD</span>
+      <h1>Hi, {{ user.first_name|default:user.username }}!</h1>
+      <p>Make every free moment count. What would you like to do today?</p>
+    </div>
+
+    <div class="welcome-icon">🎓</div>
+  </section>
+
+  <div class="dashboard-heading">
+    <h2>Your Overview</h2>
+    <p>A quick look at your GapGo activities.</p>
   </div>
-  <div class="card">
-    <h3>{{ planned_count }}</h3>
-    <p class="muted">Planned &middot; {{ done_count }} done</p>
-    <a class="btn btn-outline btn-small" href="{% url 'planner:list' %}">My free time</a>
+
+  <section class="stats-grid">
+
+    <div class="stat-card">
+      <div class="stat-icon blue">🗓️</div>
+      <div class="stat-info">
+        <h3>{{ planned_count }}</h3>
+        <p>Planned activities</p>
+        <a class="stat-link" href="{% url 'planner:list' %}">View schedule →</a>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon green">📍</div>
+      <div class="stat-info">
+        <h3>{{ favorite_count }}</h3>
+        <p>Saved places</p>
+        <a class="stat-link" href="{% url 'favorites:list' %}">View favorites →</a>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon orange">⭐</div>
+      <div class="stat-info">
+        <h3>{{ review_count }}</h3>
+        <p>Reviews written</p>
+        <a class="stat-link" href="{% url 'reviews:mine' %}">View reviews →</a>
+      </div>
+    </div>
+
+  </section>
+
+  <div class="dashboard-main">
+
+    <section class="dashboard-panel">
+      <div class="panel-heading">
+        <h2>Coming Up</h2>
+        <a href="{% url 'planner:list' %}">View all →</a>
+      </div>
+
+      <div class="upcoming-list">
+        {% for entry in upcoming %}
+          <div class="upcoming-item">
+            <div class="date-icon">📅</div>
+
+            <div class="upcoming-info">
+              <a href="{% url 'planner:detail' entry.pk %}">
+                {{ entry.date|date:"D, M j" }} · {{ entry.start_time|time:"g:i A" }}
+              </a>
+
+              <p>
+                {{ entry.category.name }}
+
+                {% if entry.selected_place %}
+                  · {{ entry.selected_place.name }}
+                {% else %}
+                  · No place chosen yet
+                {% endif %}
+              </p>
+            </div>
+          </div>
+
+        {% empty %}
+          <div class="empty-state">
+            <div class="empty-icon">☀️</div>
+            <h3>Your schedule is looking open!</h3>
+            <p>Add a free-time gap to discover places that fit your schedule.</p>
+            <a class="btn btn-small" href="{% url 'planner:create' %}">
+              Add Free Time
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="dashboard-panel">
+      <div class="panel-heading">
+        <h2>Quick Actions</h2>
+      </div>
+
+      <div class="quick-actions">
+
+        <a class="quick-action" href="{% url 'planner:create' %}">
+          <div class="quick-action-icon">➕</div>
+          <div>
+            <strong>Add Free Time</strong>
+            <small>Plan your next break</small>
+          </div>
+        </a>
+
+        <a class="quick-action" href="{% url 'planner:list' %}">
+          <div class="quick-action-icon">🗓️</div>
+          <div>
+            <strong>My Schedule</strong>
+            <small>Manage your planned activities</small>
+          </div>
+        </a>
+
+        <a class="quick-action" href="{% url 'favorites:list' %}">
+          <div class="quick-action-icon">❤️</div>
+          <div>
+            <strong>My Favorites</strong>
+            <small>See your saved places</small>
+          </div>
+        </a>
+
+        <a class="quick-action" href="{% url 'reviews:mine' %}">
+          <div class="quick-action-icon">✍️</div>
+          <div>
+            <strong>My Reviews</strong>
+            <small>Manage your feedback</small>
+          </div>
+        </a>
+
+      </div>
+    </section>
+
   </div>
-  <div class="card">
-    <h3>{{ favorite_count }}</h3>
-    <p class="muted">Saved places</p>
-    <a class="btn btn-outline btn-small" href="{% url 'favorites:list' %}">My favorites</a>
+
+  <div class="dashboard-heading">
+    <p>You have completed <strong>{{ done_count }}</strong> planned activities.</p>
   </div>
-  <div class="card">
-    <h3>{{ review_count }}</h3>
-    <p class="muted">Reviews written</p>
-    <a class="btn btn-outline btn-small" href="{% url 'reviews:mine' %}">My reviews</a>
-  </div>
+
 </div>
 
-<div class="card">
-  <h3>Coming up</h3>
-  {% for entry in upcoming %}
-    <p>
-      <a href="{% url 'planner:detail' entry.pk %}">{{ entry.date|date:"D, M j" }}, {{ entry.start_time|time:"g:i A" }}</a>
-      &middot; {{ entry.category.name }}
-      {% if entry.selected_place %}&middot; {{ entry.selected_place.name }}{% else %}<span class="muted">&middot; no place chosen yet</span>{% endif %}
-    </p>
-  {% empty %}
-    <p class="muted">You have no planned free time. Add one to get place suggestions.</p>
-  {% endfor %}
-</div>
 {% endblock %}

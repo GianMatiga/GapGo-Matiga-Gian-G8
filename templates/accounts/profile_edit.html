@@ -1,13 +1,44 @@
+
 {% extends "base.html" %}
-{% block title %}Edit profile | GapGo{% endblock %}
+
+{% block title %}Edit Profile | GapGo{% endblock %}
+
 {% block content %}
-<div class="card narrow">
-  <h2>Edit profile</h2>
-  <form method="post" enctype="multipart/form-data" novalidate>
-    {% csrf_token %}
-    {% include "accounts/_form_fields.html" %}
-    <button type="submit" class="btn">Save changes</button>
-    <a class="btn btn-outline" href="{% url 'accounts:profile' %}">Cancel</a>
-  </form>
+
+<div class="profile-edit-wrap">
+
+  <section class="profile-edit-header">
+    <div class="profile-edit-icon">👤</div>
+    <div>
+      <h1>Edit Profile</h1>
+      <p>Keep your account information up to date.</p>
+    </div>
+  </section>
+
+  <div class="card profile-edit-card">
+
+    <div class="profile-edit-section">
+      <h2>Personal Information</h2>
+      <p>Update the information associated with your GapGo account.</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+
+      {% include "accounts/_form_fields.html" %}
+
+      <div class="profile-edit-actions">
+        <button type="submit" class="btn">
+          Save Changes
+        </button>
+
+        <a class="btn btn-outline" href="{% url 'accounts:profile' %}">
+          Cancel
+        </a>
+      </div>
+    </form>
+
+  </div>
 </div>
+
 {% endblock %}

@@ -1,44 +1,135 @@
+
 {% extends "base.html" %}
+
 {% block title %}Places | GapGo{% endblock %}
+
 {% block content %}
-<div class="page-head">
-  <h1>Places</h1>
-  {% if user.is_admin_role %}<a class="btn" href="{% url 'places:create' %}">Add place</a>{% endif %}
+
+<div class="places-page">
+
+  <section class="places-header">
+    <div>
+      <h1>Explore Places</h1>
+      <p>Discover places to study, eat, relax, or spend your free time.</p>
+    </div>
+
+    {% if user.is_admin_role %}
+      <a class="btn" href="{% url 'places:create' %}">
+        + Add Place
+      </a>
+    {% endif %}
+  </section>
+
+  <form method="get" class="places-filters">
+
+    <input
+      type="text"
+      name="q"
+      value="{{ q }}"
+      placeholder="Search by name or address"
+      aria-label="Search places"
+    >
+
+    <select name="category" aria-label="Filter by activity">
+      <option value="">All Activities</option>
+
+      {% for c in categories %}
+        <option
+          value="{{ c.pk }}"
+          {% if selected_category == c.pk|stringformat:"s" %}selected{% endif %}
+        >
+          {{ c.name }}
+        </option>
+      {% endfor %}
+    </select>
+
+    <button type="submit" class="btn">
+      Search
+    </button>
+
+    {% if q or selected_category %}
+      <a class="btn btn-outline" href="{% url 'places:list' %}">
+        Clear
+      </a>
+    {% endif %}
+
+  </form>
+
+  <div class="places-list">
+
+    {% for place in places %}
+
+      <article class="place-list-card">
+
+        <div class="place-list-info">
+
+          <h3 class="place-list-title">
+            <a href="{% url 'places:detail' place.pk %}">
+              {{ place.name }}
+            </a>
+
+            {% if not place.is_active %}
+              <span class="badge badge-off">Hidden</span>
+            {% endif %}
+          </h3>
+
+          <p class="place-list-meta">
+            <span>{{ place.category.name }}</span>
+            <span>{{ place.walking_minutes }} min walk</span>
+            <span>{{ place.get_price_range_display }}</span>
+
+            <span class="place-list-rating">
+              {% if place.review_count %}
+                {{ place.avg_rating|floatformat:1 }}/5
+                ({{ place.review_count }} review{{ place.review_count|pluralize }})
+              {% else %}
+                No reviews yet
+              {% endif %}
+            </span>
+          </p>
+
+        </div>
+
+        <div class="place-list-actions">
+
+          {% if user.is_admin_role %}
+
+            <a class="btn btn-outline btn-small" href="{% url 'places:update' place.pk %}">
+              Edit
+            </a>
+
+            <a class="btn btn-outline btn-small" href="{% url 'places:delete' place.pk %}">
+              Delete
+            </a>
+
+          {% else %}
+
+            {% include "favorites/_save_button.html" %}
+
+          {% endif %}
+
+        </div>
+
+      </article>
+
+    {% empty %}
+
+      <div class="places-empty">
+        <h3>No places found</h3>
+
+        <p>
+          {% if user.is_admin_role %}
+            Add the first place using the Add Place button above.
+          {% else %}
+            Try changing your search or selecting a different activity.
+          {% endif %}
+        </p>
+      </div>
+
+    {% endfor %}
+
+  </div>
+
 </div>
 
-<form method="get" class="filters">
-  <input type="text" name="q" value="{{ q }}" placeholder="Search by name or address">
-  <select name="category">
-    <option value="">All activities</option>
-    {% for c in categories %}
-      <option value="{{ c.pk }}" {% if selected_category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
-    {% endfor %}
-  </select>
-  <button type="submit" class="btn">Search</button>
-  {% if q or selected_category %}<a class="btn btn-outline" href="{% url 'places:list' %}">Clear</a>{% endif %}
-</form>
-
-{% for place in places %}
-  <div class="card row">
-    <div>
-      <h3><a href="{% url 'places:detail' place.pk %}">{{ place.name }}</a>
-        {% if not place.is_active %}<span class="badge badge-off">Hidden</span>{% endif %}
-      </h3>
-      <p class="muted">{{ place.category.name }} &middot; {{ place.walking_minutes }} min walk &middot; {{ place.get_price_range_display }}
-        &middot; {% if place.review_count %}{{ place.avg_rating|floatformat:1 }}/5 ({{ place.review_count }} review{{ place.review_count|pluralize }}){% else %}No reviews yet{% endif %}</p>
-    </div>
-    <div class="row-actions">
-      {% if user.is_admin_role %}
-        <a class="btn btn-outline btn-small" href="{% url 'places:update' place.pk %}">Edit</a>
-        <a class="btn btn-outline btn-small" href="{% url 'places:delete' place.pk %}">Delete</a>
-      {% else %}
-        {% include "favorites/_save_button.html" %}
-      {% endif %}
-    </div>
-  </div>
-{% empty %}
-  <div class="card">
-    <p class="muted">No places found.{% if user.is_admin_role %} Add the first one with the button above.{% else %} Try a different search.{% endif %}</p>
-  </div>
-{% endfor %}
 {% endblock %}

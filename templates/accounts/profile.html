@@ -1,24 +1,62 @@
+
 {% extends "base.html" %}
-{% block title %}My profile | GapGo{% endblock %}
+
+{% block title %}My Profile | GapGo{% endblock %}
+
 {% block content %}
-<div class="card narrow">
-  <h2>My profile</h2>
-  <div class="profile-head">
-    {% if user.profile_photo %}
-      <img class="avatar" src="{{ user.profile_photo.url }}" alt="Profile photo">
-    {% else %}
-      <div class="avatar placeholder">{{ user.username|slice:":1"|upper }}</div>
-    {% endif %}
-    <div>
-      <strong>{{ user.get_full_name|default:user.username }}</strong>
-      <div class="muted">{{ user.get_role_display }}</div>
+
+<div class="profile-page">
+
+  <section class="profile-banner">
+    <h1>My Profile</h1>
+    <p>View your account information and manage your personal details.</p>
+  </section>
+
+  <div class="card profile-card">
+
+    <div class="profile-head">
+      {% if user.profile_photo %}
+        <img class="avatar" src="{{ user.profile_photo.url }}" alt="Profile photo">
+      {% else %}
+        <div class="avatar placeholder">
+          {{ user.username|slice:":1"|upper }}
+        </div>
+      {% endif %}
+
+      <div>
+        <h2 class="profile-name">
+          {{ user.get_full_name|default:user.username }}
+        </h2>
+        <span class="profile-role">{{ user.get_role_display }}</span>
+      </div>
     </div>
+
+    <h3 class="profile-section-title">Personal Information</h3>
+
+    <dl class="profile-details">
+      <div class="profile-detail">
+        <dt>Username</dt>
+        <dd>{{ user.username }}</dd>
+      </div>
+
+      <div class="profile-detail">
+        <dt>Email Address</dt>
+        <dd>{{ user.email }}</dd>
+      </div>
+
+      <div class="profile-detail">
+        <dt>Contact Number</dt>
+        <dd>{{ user.contact_number|default:"Not added yet" }}</dd>
+      </div>
+    </dl>
+
+    <div class="profile-actions">
+      <a class="btn" href="{% url 'accounts:profile_edit' %}">
+        Edit Profile
+      </a>
+    </div>
+
   </div>
-  <dl>
-    <dt>Username</dt><dd>{{ user.username }}</dd>
-    <dt>Email</dt><dd>{{ user.email }}</dd>
-    <dt>Contact number</dt><dd>{{ user.contact_number|default:"Not added yet" }}</dd>
-  </dl>
-  <a class="btn" href="{% url 'accounts:profile_edit' %}">Edit profile</a>
 </div>
+
 {% endblock %}
