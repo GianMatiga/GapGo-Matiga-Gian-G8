@@ -7,16 +7,31 @@
 <div class="grid">
   <div class="card">
     <h3>Find a place</h3>
-    <p class="muted">Enter your free time and pick an activity. Coming in the next phase.</p>
+    <p class="muted">Add a free time gap and pick an activity. We will suggest places that fit.</p>
+    <a class="btn btn-small" href="{% url 'planner:create' %}">Add free time</a>
   </div>
   <div class="card">
-    <h3>Favorites</h3>
-    <p class="muted">Your saved places will show up here.</p>
+    <h3>{{ planned_count }}</h3>
+    <p class="muted">Planned &middot; {{ done_count }} done</p>
+    <a class="btn btn-outline btn-small" href="{% url 'planner:list' %}">My free time</a>
   </div>
   <div class="card">
     <h3>My profile</h3>
     <p class="muted">Update your name, email, contact number, and photo.</p>
     <a class="btn btn-outline btn-small" href="{% url 'accounts:profile' %}">View profile</a>
   </div>
+</div>
+
+<div class="card">
+  <h3>Coming up</h3>
+  {% for entry in upcoming %}
+    <p>
+      <a href="{% url 'planner:detail' entry.pk %}">{{ entry.date|date:"D, M j" }}, {{ entry.start_time|time:"g:i A" }}</a>
+      &middot; {{ entry.category.name }}
+      {% if entry.selected_place %}&middot; {{ entry.selected_place.name }}{% else %}<span class="muted">&middot; no place chosen yet</span>{% endif %}
+    </p>
+  {% empty %}
+    <p class="muted">You have no planned free time. Add one to get place suggestions.</p>
+  {% endfor %}
 </div>
 {% endblock %}
