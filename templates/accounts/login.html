@@ -1,14 +1,112 @@
 {% extends "base.html" %}
+
 {% block title %}Log in | GapGo{% endblock %}
+
 {% block content %}
-<div class="card narrow">
-  <h2>Log in</h2>
-  <form method="post" novalidate>
-    {% csrf_token %}
-    <input type="hidden" name="next" value="{{ next }}">
-    {% include "accounts/_form_fields.html" %}
-    <button type="submit" class="btn full">Log in</button>
-  </form>
-  <p class="muted center">New to GapGo? <a href="{% url 'accounts:register' %}">Create an account</a></p>
+
+<div class="login-wrap">
+  <div class="card login-card">
+
+    <div class="login-header">
+      <div class="login-icon">G</div>
+      <h1>Welcome back!</h1>
+      <p>Log in to make the most of your free time.</p>
+    </div>
+
+    <form method="post" id="login-form" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+
+      <div class="field">
+        <label for="id_username">Username</label>
+        <input
+          type="text"
+          name="username"
+          id="id_username"
+          placeholder="Enter your username"
+          autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
+          autofocus
+          required
+        >
+
+        {% for error in form.username.errors %}
+          <p class="field-error">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <div class="field">
+        <label for="id_password">Password</label>
+
+        <div class="password-box">
+          <input
+            type="password"
+            name="password"
+            id="id_password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          >
+
+          <button
+            type="button"
+            class="toggle-pass"
+            id="toggle-pass"
+            aria-controls="id_password"
+            aria-pressed="false"
+          >
+            Show
+          </button>
+        </div>
+
+        {% for error in form.password.errors %}
+          <p class="field-error">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <button type="submit" class="btn login-submit" id="login-btn">
+        Log in
+      </button>
+    </form>
+
+    <div class="login-footer">
+      <p>
+        New to GapGo?
+        <a href="{% url 'accounts:register' %}">Create an account</a>
+      </p>
+    </div>
+
+  </div>
 </div>
+
+<script>
+  (function () {
+    var password = document.getElementById("id_password");
+    var toggle = document.getElementById("toggle-pass");
+    var form = document.getElementById("login-form");
+    var button = document.getElementById("login-btn");
+
+    toggle.addEventListener("click", function () {
+      var showing = password.type === "text";
+
+      password.type = showing ? "password" : "text";
+      toggle.textContent = showing ? "Show" : "Hide";
+      toggle.setAttribute("aria-pressed", showing ? "false" : "true");
+
+      password.focus();
+    });
+
+    form.addEventListener("submit", function () {
+      button.disabled = true;
+      button.textContent = "Logging in...";
+    });
+
+    window.addEventListener("pageshow", function () {
+      button.disabled = false;
+      button.textContent = "Log in";
+    });
+  })();
+</script>
+
 {% endblock %}

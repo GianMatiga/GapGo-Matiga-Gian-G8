@@ -1,11 +1,116 @@
 {% extends "base.html" %}
+
+{% block title %}GapGo | Make the Most of Your Free Time{% endblock %}
+
 {% block content %}
-<section class="hero">
-  <h1>Make the most of your free time</h1>
-  <p>Find a good place to study, eat, relax, or hang out between classes.</p>
-  <div class="actions">
-    <a class="btn" href="{% url 'accounts:register' %}">Create an account</a>
-    <a class="btn btn-outline" href="{% url 'accounts:login' %}">Log in</a>
-  </div>
-</section>
+
+<div class="home-page">
+
+  <section class="home-hero">
+    <div class="hero-content">
+      <span class="hero-tag">YOUR TIME, YOUR WAY</span>
+
+      <h1>Make the most of your free time.</h1>
+
+      <p>
+        Got a gap between classes? Discover nearby places to study,
+        grab a bite, relax, or spend time with friends.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn hero-primary" href="{% url 'accounts:register' %}">
+          Get Started
+        </a>
+
+        <a class="btn hero-secondary" href="{% url 'accounts:login' %}">
+          Log in
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="section-heading">
+      <h2>Find your kind of break</h2>
+      <p>Whatever you feel like doing, there's a place for it.</p>
+    </div>
+
+    <div class="feature-grid">
+
+      <div class="feature-card">
+        <div class="feature-icon">📚</div>
+        <h3>Study</h3>
+        <p>Find a quiet spot to focus, review, or finish your assignments.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">🍔</div>
+        <h3>Eat</h3>
+        <p>Discover nearby cafés and food spots for your next meal.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">☕</div>
+        <h3>Relax</h3>
+        <p>Take a breather and recharge before your next class.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">👥</div>
+        <h3>Socialize</h3>
+        <p>Find comfortable places to catch up and hang out with friends.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="how-section">
+    <div>
+      <h2>Your free time, better spent.</h2>
+      <p>
+        GapGo helps you make smarter use of the time between classes.
+        Find places that match your schedule and what you feel like doing.
+      </p>
+    </div>
+
+    <div class="step-list">
+
+      <div class="step">
+        <div class="step-number">1</div>
+        <div>
+          <h3>Check your free time</h3>
+          <p>Know how much time you have before your next class.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-number">2</div>
+        <div>
+          <h3>Discover places</h3>
+          <p>Explore places based on your preferences and available time.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-number">3</div>
+        <div>
+          <h3>Make it count</h3>
+          <p>Choose a place and enjoy your time between classes.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="home-bottom">
+    <h2>Ready to make your next break better?</h2>
+    <p>Join GapGo and discover what you can do with your free time.</p>
+
+    <a class="btn" href="{% url 'accounts:register' %}">
+      Create Your Account
+    </a>
+  </section>
+
+</div>
+
 {% endblock %}

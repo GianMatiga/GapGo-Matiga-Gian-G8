@@ -1,57 +1,181 @@
+
 {% extends "base.html" %}
+
 {% block title %}{{ place.name }} | GapGo{% endblock %}
+
 {% block content %}
-<div class="card narrow-wide">
-  <h2>{{ place.name }}
-    {% if not place.is_active %}<span class="badge badge-off">Hidden</span>{% endif %}
-  </h2>
-  <p class="muted">{{ place.category.name }}</p>
-  {% if place.description %}<p>{{ place.description }}</p>{% endif %}
-  <dl>
-    <dt>Address</dt><dd>{{ place.address }}</dd>
-    <dt>Walking time</dt><dd>{{ place.walking_minutes }} minutes from campus</dd>
-    <dt>Suggested stay</dt><dd>At least {{ place.min_stay_minutes }} minutes</dd>
-    <dt>Open hours</dt>
-    <dd>{% if place.opening_time %}{{ place.opening_time|time:"g:i A" }} to {{ place.closing_time|time:"g:i A" }}{% else %}Not set{% endif %}</dd>
-    <dt>Price</dt><dd>{{ place.get_price_range_display }}</dd>
-    {% if place.maps_url %}<dt>Map</dt><dd><a href="{{ place.maps_url }}" target="_blank" rel="noopener">Open in Google Maps</a></dd>{% endif %}
-  </dl>
-  <div class="actions-left">
-    <a class="btn btn-outline" href="{% url 'places:list' %}">Back to places</a>
-    {% if user.is_admin_role %}
-      <a class="btn" href="{% url 'places:update' place.pk %}">Edit</a>
-      <a class="btn btn-outline" href="{% url 'places:delete' place.pk %}">Delete</a>
-    {% else %}
-      {% include "favorites/_save_button.html" %}
-      <a class="btn btn-outline btn-small" href="{% url 'reports:create' place.pk %}">Report a problem</a>
+
+<div class="place-detail-page">
+
+  <section class="place-hero">
+    <h1>{{ place.name }}</h1>
+
+    <span class="place-category">{{ place.category.name }}</span>
+
+    {% if not place.is_active %}
+      <span class="place-status">Hidden</span>
     {% endif %}
-  </div>
-</div>
 
-<div class="card narrow-wide">
-  <h3>Reviews</h3>
-  <p class="muted">
-    {% if place.review_count %}{{ place.avg_rating|floatformat:1 }}/5 from {{ place.review_count }} review{{ place.review_count|pluralize }}{% else %}No reviews yet.{% endif %}
-  </p>
-
-  {% if not user.is_admin_role %}
-    {% if my_review %}
-      <p><a class="btn btn-outline btn-small" href="{% url 'reviews:update' my_review.pk %}">Edit your review</a></p>
-    {% elif can_review %}
-      <p><a class="btn btn-small" href="{% url 'reviews:create' place.pk %}">Write a review</a></p>
-    {% else %}
-      <p class="muted">You can review this place after you mark a free time here as done.</p>
+    {% if place.description %}
+      <p class="place-description">{{ place.description }}</p>
     {% endif %}
-  {% endif %}
+  </section>
 
-  {% for review in reviews %}
-    <div class="review">
-      <strong>{{ review.user.first_name|default:review.user.username }}</strong>
-      <span class="badge">{{ review.rating }}/5</span>
-      <span class="muted">{{ review.updated_at|date:"M j, Y" }}</span>
-      {% if review.comment %}<p>{{ review.comment }}</p>{% endif %}
-      {% if user.is_admin_role %}<a href="{% url 'reviews:delete' review.pk %}">Delete review</a>{% endif %}
+  <section class="card place-card">
+
+    <h2 class="place-section-title">Place Information</h2>
+
+    <dl class="place-info-grid">
+
+      <div class="place-info-item">
+        <dt>Address</dt>
+        <dd>{{ place.address }}</dd>
+      </div>
+
+      <div class="place-info-item">
+        <dt>Walking Time</dt>
+        <dd>{{ place.walking_minutes }} minutes from campus</dd>
+      </div>
+
+      <div class="place-info-item">
+        <dt>Suggested Stay</dt>
+        <dd>At least {{ place.min_stay_minutes }} minutes</dd>
+      </div>
+
+      <div class="place-info-item">
+        <dt>Open Hours</dt>
+        <dd>
+          {% if place.opening_time %}
+            {{ place.opening_time|time:"g:i A" }} to {{ place.closing_time|time:"g:i A" }}
+          {% else %}
+            Not set
+          {% endif %}
+        </dd>
+      </div>
+
+      <div class="place-info-item">
+        <dt>Price Range</dt>
+        <dd>{{ place.get_price_range_display }}</dd>
+      </div>
+
+      {% if place.maps_url %}
+        <div class="place-info-item">
+          <dt>Location</dt>
+          <dd>
+            <a href="{{ place.maps_url }}" target="_blank" rel="noopener">
+              Open in Google Maps ↗
+            </a>
+          </dd>
+        </div>
+      {% endif %}
+
+    </dl>
+
+    <div class="place-actions">
+
+      <a class="btn btn-outline" href="{% url 'places:list' %}">
+        Back to Places
+      </a>
+
+      {% if user.is_admin_role %}
+        <a class="btn" href="{% url 'places:update' place.pk %}">
+          Edit Place
+        </a>
+
+        <a class="btn btn-outline" href="{% url 'places:delete' place.pk %}">
+          Delete Place
+        </a>
+      {% else %}
+        {% include "favorites/_save_button.html" %}
+
+        <a class="btn btn-outline btn-small" href="{% url 'reports:create' place.pk %}">
+          Report a Problem
+        </a>
+      {% endif %}
+
     </div>
-  {% endfor %}
+  </section>
+
+  <section class="card place-card">
+
+    <h2 class="place-section-title">Reviews</h2>
+
+    <div class="review-summary">
+      <div class="review-rating">
+        {% if place.review_count %}
+          {{ place.avg_rating|floatformat:1 }}/5
+        {% else %}
+          —
+        {% endif %}
+      </div>
+
+      <p>
+        {% if place.review_count %}
+          Based on {{ place.review_count }} review{{ place.review_count|pluralize }}
+        {% else %}
+          No reviews yet. Be the first to share your experience!
+        {% endif %}
+      </p>
+    </div>
+
+    {% if not user.is_admin_role %}
+      <div class="review-actions">
+
+        {% if my_review %}
+          <a class="btn btn-outline btn-small" href="{% url 'reviews:update' my_review.pk %}">
+            Edit Your Review
+          </a>
+
+        {% elif can_review %}
+          <a class="btn btn-small" href="{% url 'reviews:create' place.pk %}">
+            Write a Review
+          </a>
+
+        {% else %}
+          <p class="muted">
+            You can review this place after you mark a free time here as done.
+          </p>
+        {% endif %}
+
+      </div>
+    {% endif %}
+
+    {% for review in reviews %}
+
+      <div class="review-item">
+
+        <div class="review-header">
+          <span class="review-author">
+            {{ review.user.first_name|default:review.user.username }}
+          </span>
+
+          <span class="badge">{{ review.rating }}/5</span>
+
+          <span class="review-date">
+            {{ review.updated_at|date:"M j, Y" }}
+          </span>
+        </div>
+
+        {% if review.comment %}
+          <p class="review-comment">{{ review.comment }}</p>
+        {% endif %}
+
+        {% if user.is_admin_role %}
+          <a class="review-delete" href="{% url 'reviews:delete' review.pk %}">
+            Delete Review
+          </a>
+        {% endif %}
+
+      </div>
+
+    {% empty %}
+      <div class="empty-reviews">
+        <p>No reviews have been posted for this place yet.</p>
+      </div>
+    {% endfor %}
+
+  </section>
+
 </div>
+
 {% endblock %}
