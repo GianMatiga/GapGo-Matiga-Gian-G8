@@ -11,6 +11,7 @@ from .decorators import role_required
 from .forms import ProfileForm, RegisterForm
 from favorites.models import Favorite
 from places.models import Place
+from reviews.models import Review
 from planner.models import FreeTimeEntry
 
 from .models import User
@@ -76,6 +77,7 @@ def student_dashboard(request):
     context = {
         "planned_count": planned.count(),
         "done_count": mine.filter(status=FreeTimeEntry.Status.DONE).count(),
+        "review_count": Review.objects.filter(user=request.user, place__is_active=True).count(),
         "favorite_count": Favorite.objects.filter(user=request.user, place__is_active=True).count(),
         "upcoming": planned.filter(date__gte=timezone.localdate()).select_related("category", "selected_place")[:3],
     }
@@ -88,6 +90,7 @@ def admin_dashboard(request):
         "student_count": User.objects.filter(role=User.Role.STUDENT).count(),
         "admin_count": User.objects.filter(role=User.Role.ADMIN).count(),
         "place_count": Place.objects.count(),
+        "recent_reviews": Review.objects.select_related("user", "place")[:3],
         "top_places": Place.objects.filter(is_active=True)
         .annotate(saves=Count("favorited_by"))
         .filter(saves__gt=0)

@@ -29,6 +29,17 @@
 </div>
 
 <div class="card">
+  <h3>Latest reviews</h3>
+  {% for review in recent_reviews %}
+    <p><a href="{% url 'places:detail' review.place.pk %}">{{ review.place.name }}</a>
+      <span class="badge">{{ review.rating }}/5</span>
+      <span class="muted">by {{ review.user.username }}</span></p>
+  {% empty %}
+    <p class="muted">No reviews yet.</p>
+  {% endfor %}
+</div>
+
+<div class="card">
   <h3>Newest students</h3>
   {% if recent_students %}
     <table>
