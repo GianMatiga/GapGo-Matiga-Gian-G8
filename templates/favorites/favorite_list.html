@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}My favorites | GapGo{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>My favorites</h1>
+  <a class="btn btn-outline" href="{% url 'places:list' %}">Browse places</a>
+</div>
+
+{% for fav in favorites %}
+  <div class="card row">
+    <div>
+      <h3><a href="{% url 'places:detail' fav.place.pk %}">{{ fav.place.name }}</a></h3>
+      <p class="muted">{{ fav.place.category.name }} &middot; {{ fav.place.walking_minutes }} min walk &middot; {{ fav.place.get_price_range_display }}</p>
+    </div>
+    <div class="row-actions">
+      {% if fav.place.maps_url %}<a class="btn btn-outline btn-small" href="{{ fav.place.maps_url }}" target="_blank" rel="noopener">Map</a>{% endif %}
+      <form method="post" action="{% url 'favorites:toggle' fav.place.pk %}" class="inline-form">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{% url 'favorites:list' %}">
+        <button type="submit" class="btn btn-outline btn-small">Remove</button>
+      </form>
+    </div>
+  </div>
+{% empty %}
+  <div class="card">
+    <p class="muted">You have not saved any places yet. Tap Save on a place you like and it will show up here.</p>
+    <a class="btn" href="{% url 'places:list' %}">Browse places</a>
+  </div>
+{% endfor %}
+{% endblock %}
