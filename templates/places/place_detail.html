@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ place.name }} | GapGo{% endblock %}
+{% block content %}
+<div class="card narrow-wide">
+  <h2>{{ place.name }}
+    {% if not place.is_active %}<span class="badge badge-off">Hidden</span>{% endif %}
+  </h2>
+  <p class="muted">{{ place.category.name }}</p>
+  {% if place.description %}<p>{{ place.description }}</p>{% endif %}
+  <dl>
+    <dt>Address</dt><dd>{{ place.address }}</dd>
+    <dt>Walking time</dt><dd>{{ place.walking_minutes }} minutes from campus</dd>
+    <dt>Suggested stay</dt><dd>At least {{ place.min_stay_minutes }} minutes</dd>
+    <dt>Open hours</dt>
+    <dd>{% if place.opening_time %}{{ place.opening_time|time:"g:i A" }} to {{ place.closing_time|time:"g:i A" }}{% else %}Not set{% endif %}</dd>
+    <dt>Price</dt><dd>{{ place.get_price_range_display }}</dd>
+    {% if place.maps_url %}<dt>Map</dt><dd><a href="{{ place.maps_url }}" target="_blank" rel="noopener">Open in Google Maps</a></dd>{% endif %}
+  </dl>
+  <div class="actions-left">
+    <a class="btn btn-outline" href="{% url 'places:list' %}">Back to places</a>
+    {% if user.is_admin_role %}
+      <a class="btn" href="{% url 'places:update' place.pk %}">Edit</a>
+      <a class="btn btn-outline" href="{% url 'places:delete' place.pk %}">Delete</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

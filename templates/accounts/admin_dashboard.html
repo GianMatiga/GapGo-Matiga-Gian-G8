@@ -8,9 +8,9 @@
   <div class="card"><h3>{{ student_count }}</h3><p class="muted">Students</p></div>
   <div class="card"><h3>{{ admin_count }}</h3><p class="muted">Admins</p></div>
   <div class="card">
-    <h3>Manage</h3>
-    <p class="muted">Place listings and reports will be added in later phases.</p>
-    <a class="btn btn-outline btn-small" href="{% url 'admin:index' %}">Django admin</a>
+    <h3>{{ place_count }}</h3>
+    <p class="muted">Places</p>
+    <a class="btn btn-outline btn-small" href="{% url 'places:list' %}">Manage places</a>
   </div>
 </div>
 
