@@ -18,6 +18,7 @@
             <a href="{% url 'planner:admin_list' %}">Student free time</a>
           {% else %}
             <a href="{% url 'planner:list' %}">My free time</a>
+            <a href="{% url 'favorites:list' %}">Favorites</a>
           {% endif %}
           <a href="{% url 'places:list' %}">Places</a>
           <a href="{% url 'accounts:profile' %}">Profile</a>

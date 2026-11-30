@@ -26,12 +26,14 @@
       </h3>
       <p class="muted">{{ place.category.name }} &middot; {{ place.walking_minutes }} min walk &middot; {{ place.get_price_range_display }}</p>
     </div>
-    {% if user.is_admin_role %}
-      <div class="row-actions">
+    <div class="row-actions">
+      {% if user.is_admin_role %}
         <a class="btn btn-outline btn-small" href="{% url 'places:update' place.pk %}">Edit</a>
         <a class="btn btn-outline btn-small" href="{% url 'places:delete' place.pk %}">Delete</a>
-      </div>
-    {% endif %}
+      {% else %}
+        {% include "favorites/_save_button.html" %}
+      {% endif %}
+    </div>
   </div>
 {% empty %}
   <div class="card">
