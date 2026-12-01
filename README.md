@@ -1,91 +1,254 @@
-# GapGo: Make the Most of Your Free Time
+# GapGo
+### Make the Most of Your Free Time
 
-GapGo helps students find a good place to spend a gap between classes. A student enters how much free time they have and what they want to do (study, eat, relax, or socialize), and GapGo suggests places they can walk to, enjoy, and get back from in time.
+GapGo is a web-based application designed to help students find suitable places to spend their free time between classes. Students enter how much free time they have and what they want to do, and the system suggests places that fit.
 
-Built with Django (templates for the frontend) and PostgreSQL / Supabase.
+The system aims to help students use short breaks well, without wasting time deciding where to go or whether they can get back to class on time.
 
-## Features
+## Project Information
 
-**Phase 1 – Account Feature**
-- Registration with validation, login, logout
-- Role-based dashboards (Student and Admin)
-- Profile view and edit (own profile only)
-
-**Phase 2 – Core Feature: Free-Time Planner with Place Recommendations**
-
-| Who | What they can do |
+| Details | Description |
 |---|---|
-| Student | Add, view, edit, and delete their own free time entries (date, start time, minutes free, activity, notes) |
-| Student | See recommended places for each entry and choose one |
-| Student | Mark an entry as done or cancelled; browse and search places |
-| Admin | Add, edit, and delete places (category, walking time, minimum stay, opening hours, price, map location) |
-| Admin | View all students' free time entries (read-only) |
+| Project Name | GapGo: Make the Most of Your Free Time |
+| Project Type | Web-Based Application |
+| Backend | Python Django |
+| Frontend | Django Templates, HTML, CSS |
+| Database | Supabase PostgreSQL |
+| User Roles | Student and Admin |
+| Development Status | Ongoing |
 
-How recommendations work: a place is suggested when it matches the chosen activity, is active, the student can walk there, stay at least the place's minimum stay, and walk back within their free time, and the place is open when they arrive.
+## Core Features
 
-Validation rules include: free time of 15 to 480 minutes, must end before midnight, must not already be over, must not overlap another of the student's entries, and opening hours must be complete and in order.
+### 1. Account Management
+- User registration with input validation.
+- User login and logout.
+- Role-based dashboards for Students and Admins.
+- User profile viewing and editing, including a profile photo.
 
-**Extra feature: Favorites**
-- Students save places with one click (Save / Saved) from the places list or a place page, and see them on `/favorites/`
-- Saved places are linked to the student (one save per place), and removing a save is one click
-- The student dashboard shows how many places they saved; the admin dashboard shows the most saved places
+### 2. Free-Time Planner
+- Add a free time gap with a date, start time, number of minutes, and activity (Study, Eat, Relax, or Socialize).
+- Validation rules: 15 to 480 minutes, must end before midnight, must not overlap another entry, and must not already be over.
+- View, edit, and delete your own free time entries.
+- Mark a free time as Done or Cancelled.
 
-**Extra feature: Reviews and ratings**
-- After a student marks a free time at a place as done, they can rate the place from 1 to 5 and add a short comment
-- One review per student per place; students can edit or delete their own review at `/reviews/`
-- Place pages and lists show the average rating; admins can delete any review to remove inappropriate content
-- The student dashboard shows how many reviews they wrote; the admin dashboard shows the latest reviews
+### 3. Place Recommendations
+- Show the places that fit a free time based on the chosen activity.
+- A place is suggested only if the student can walk there, stay at least its minimum stay, walk back, and the place is open on arrival.
+- Display walking time, time at the place, price range, and opening hours.
+- Choose a place for a free time and open it in Google Maps.
 
-**Extra feature: Report incorrect place information**
-- Students tap Report a problem on a place (wrong address, hours, walking time, closed, or other) and describe it
-- A student cannot send the same open report twice for one place, and can edit or delete a report until the admin handles it
-- Admins review reports at `/reports/manage/`, mark them resolved or dismissed with a note (a note is required when dismissing), and can jump to the place to fix it
-- Students see the admin's reply under My reports; dashboards show report counts
+### 4. Place Management
+- Admins add, edit, and delete places.
+- All users can browse and search places by name, address, or activity.
+- Admins can view all students' free time entries (read-only).
 
-### Data model
-- `User` (accounts) 1 – N `FreeTimeEntry` (planner)
-- `Category` (places) 1 – N `Place` (places)
-- `Category` 1 – N `FreeTimeEntry`
-- `Place` 1 – N `FreeTimeEntry` (chosen place)
-- `User` 1 – N `Place` (admin who added it)
-- `User` 1 – N `Favorite` – N 1 `Place` (a student saving a place)
-- `User` 1 – N `Review` – N 1 `Place` (a student rating a place)
-- `User` 1 – N `PlaceReport` – N 1 `Place` (a student reporting a problem; the admin who handled it is also a `User`)
+### 5. Favorites
+- Students save and remove places.
+- View all saved places on one page.
 
-## Setup
+### 6. Reviews and Ratings
+- Students rate a place from 1 to 5 and add an optional comment after marking a free time there as done.
+- One review per student per place, which can be edited or deleted.
+- Average ratings are shown on the places list and place pages.
+- Admins can delete inappropriate reviews.
 
-1. Clone the repo and open the folder.
-2. Create and activate a virtual environment:
-   ```
-   python -m venv .venv
-   .venv\Scripts\activate
-   ```
-3. Install packages: `pip install -r requirements.txt`
-4. Create a `.env` file next to `manage.py` (see `.env.example`) with your Supabase / PostgreSQL details. Never commit this file.
-5. Create the tables: `python manage.py migrate`
-   (This also adds the four activity categories.)
-6. Create an admin account: `python manage.py createsuperuser`
-7. Optional sample places for testing: `python manage.py seed_sample_places`
-8. Run the server: `python manage.py runserver`
+### 7. Place Reports
+- Students report wrong place information (address, hours, walking time, closed, or other).
+- Admins review reports and mark them as Resolved or Dismissed with a note.
+- Students see the admin's reply under their reports.
 
-Students sign up at `/register/`. Admins are created with `createsuperuser`.
+## Technology Stack
 
-## Main pages
-
-| URL | Who |
+| Technology | Purpose |
 |---|---|
-| `/free-time/` | Student: my free time |
-| `/free-time/new/` | Student: add free time |
-| `/free-time/<id>/` | Student: details and recommended places |
-| `/free-time/all/` | Admin: all students' free time |
-| `/places/` | Everyone logged in: browse and search places |
-| `/places/new/` | Admin: add a place |
-| `/favorites/` | Student: saved places |
-| `/reviews/` | Student: my reviews |
-| `/reports/` | Student: my reports |
-| `/reports/manage/` | Admin: review reports |
+| Python | Main programming language |
+| Django | Backend web framework |
+| Django Templates | Frontend rendering |
+| HTML5 | Page structure |
+| CSS3 | User interface styling |
+| Supabase PostgreSQL | Database management |
+| Pillow | Profile photo uploads |
+| python-dotenv | Loading environment variables |
+| Git and GitHub | Version control and collaboration |
 
-## Git workflow
-- `main`: stable code only
-- `develop`: integration branch
-- `feature/<name>`: one branch per feature, merged into `develop` with a Pull Request
+## Database Models
+
+- **User** - Stores account information, role (Student or Admin), contact number, and profile photo.
+- **Category** - Stores the activity types: Study, Eat, Relax, and Socialize.
+- **Place** - Stores place listings with walking time, minimum stay, opening hours, price range, and location.
+- **FreeTimeEntry** - Stores a student's free time, activity, status, and chosen place.
+- **Favorite** - Stores the places a student saved.
+- **Review** - Stores a student's rating and comment for a place.
+- **PlaceReport** - Stores reports about incorrect place information and how the admin handled them.
+
+The sample places added by the `seed_sample_places` command are test data only. They should not be treated as verified real locations.
+
+## Project Setup
+
+### Prerequisites
+
+Make sure the following are installed:
+
+- Python
+- Git
+- Visual Studio Code or another code editor
+- Access to the GapGo Supabase PostgreSQL database
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/YOUR-GITHUB-USERNAME/GapGo-Matiga-Gian-G8.git
+```
+
+Navigate into the project directory:
+
+```bash
+cd GapGo-Matiga-Gian-G8
+```
+
+### 2. Create a Virtual Environment
+
+```bash
+python -m venv .venv
+```
+
+Activate it on Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Or on Windows Command Prompt:
+
+```bat
+.venv\Scripts\activate
+```
+
+### 3. Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Configure Environment Variables
+
+Create a `.env` file in the project root directory.
+
+Use `.env.example` as your reference and provide the required database credentials and configuration values.
+
+**Important:** Use your own authorized Supabase database credentials. Never upload your actual `.env` file or expose passwords and secret keys on GitHub.
+
+### 5. Apply Database Migrations
+
+```bash
+python manage.py migrate
+```
+
+This also adds the four default activity categories.
+
+### 6. Create an Administrator Account
+
+```bash
+python manage.py createsuperuser
+```
+
+Follow the prompts to create the account. Superusers are Admins automatically. Students create their own accounts on the sign-up page.
+
+### 7. Add Sample Places (Optional)
+
+```bash
+python manage.py seed_sample_places
+```
+
+This adds a few test places so recommendations can be tried right away.
+
+### 8. Run the Development Server
+
+```bash
+python manage.py runserver
+```
+
+Open the application in your browser:
+
+```text
+http://127.0.0.1:8000/
+```
+
+## Git Branching Workflow
+
+The project follows a feature-based Git workflow.
+
+| Branch | Purpose |
+|---|---|
+| `main` | Stable and released version |
+| `develop` | Integration branch for completed features |
+| `feature/<feature-name>` | Development branch for individual features |
+
+### Development Workflow
+
+1. Create a feature branch from `develop`.
+2. Implement and test the feature.
+3. Commit and push the changes.
+4. Create a Pull Request into `develop`.
+5. Merge the Pull Request after reviewing and testing.
+6. When the project increment is ready, create a Pull Request from `develop` into `main`.
+
+### Feature Branches in This Increment
+
+- `feature/place-management`
+- `feature/free-time-planner`
+- `feature/favorites`
+- `feature/reviews`
+- `feature/place-reports`
+- `feature/readme-and-security`
+
+## Repository Structure
+
+```text
+GapGo-Matiga-Gian-G8/
+│
+├── accounts/
+├── places/
+├── planner/
+├── favorites/
+├── reviews/
+├── reports/
+├── config/
+├── templates/
+│   ├── accounts/
+│   ├── places/
+│   ├── planner/
+│   ├── favorites/
+│   ├── reviews/
+│   └── reports/
+├── static/
+│   └── css/
+├── docs/
+├── manage.py
+├── requirements.txt
+├── .env.example
+├── .gitignore
+└── README.md
+```
+
+## Project Documentation
+
+Project reports and supporting documentation are stored in the `docs/` directory.
+
+## Security Notes
+
+- Keep `.env` out of version control.
+- Do not upload database passwords or secret keys.
+- Keep `.venv/`, `venv/`, `__pycache__/`, and `media/` out of the repository.
+- Passwords are hashed by Django and are never stored in plain text.
+- Use `.env.example` to document required environment variables without exposing their actual values.
+
+## Developer
+
+**Matiga, Gian A.**
+
+Section: G8
+
+## Repository
+
+[GapGo GitHub Repository](https://github.com/YOUR-GITHUB-USERNAME/GapGo-Matiga-Gian-G8)
