@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}My free time | GapGo{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>My free time</h1>
+  <a class="btn" href="{% url 'planner:create' %}">Add free time</a>
+</div>
+
+<div class="tabs">
+  <a href="{% url 'planner:list' %}" class="{% if not status %}active{% endif %}">All</a>
+  <a href="?status=planned" class="{% if status == 'planned' %}active{% endif %}">Planned</a>
+  <a href="?status=done" class="{% if status == 'done' %}active{% endif %}">Done</a>
+  <a href="?status=cancelled" class="{% if status == 'cancelled' %}active{% endif %}">Cancelled</a>
+</div>
+
+{% for entry in entries %}
+  <div class="card row">
+    <div>
+      <h3><a href="{% url 'planner:detail' entry.pk %}">{{ entry.date|date:"D, M j" }}, {{ entry.start_time|time:"g:i A" }} to {{ entry.end_time|time:"g:i A" }}</a>
+        {% include "planner/_status_badge.html" %}
+      </h3>
+      <p class="muted">{{ entry.duration_minutes }} min &middot; {{ entry.category.name }}
+        {% if entry.selected_place %}&middot; Going to {{ entry.selected_place.name }}{% endif %}</p>
+    </div>
+    <div class="row-actions">
+      <a class="btn btn-outline btn-small" href="{% url 'planner:detail' entry.pk %}">{% if entry.is_planned %}See places{% else %}View{% endif %}</a>
+    </div>
+  </div>
+{% empty %}
+  <div class="card">
+    <p class="muted">Nothing here yet. Add a free time gap and GapGo will suggest places that fit.</p>
+    <a class="btn" href="{% url 'planner:create' %}">Add free time</a>
+  </div>
+{% endfor %}
+{% endblock %}

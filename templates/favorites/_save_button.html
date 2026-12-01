@@ -1,0 +1,9 @@
+<form method="post" action="{% url 'favorites:toggle' place.pk %}" class="inline-form">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  {% if place.pk in favorite_ids %}
+    <button type="submit" class="btn save-button">Saved</button>
+  {% else %}
+    <button type="submit" class="btn btn-outline save-button">Save</button>
+  {% endif %}
+</form>

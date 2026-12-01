@@ -2,11 +2,19 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
+from django.db.models import Count
+from django.utils import timezone
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
 from .decorators import role_required
 from .forms import ProfileForm, RegisterForm
+from favorites.models import Favorite
+from places.models import Place
+from reports.models import PlaceReport
+from reviews.models import Review
+from planner.models import FreeTimeEntry
+
 from .models import User
 
 
@@ -65,7 +73,17 @@ def dashboard(request):
 
 @role_required(User.Role.STUDENT)
 def student_dashboard(request):
-    return render(request, "accounts/student_dashboard.html")
+    mine = FreeTimeEntry.objects.filter(user=request.user)
+    planned = mine.filter(status=FreeTimeEntry.Status.PLANNED)
+    context = {
+        "planned_count": planned.count(),
+        "done_count": mine.filter(status=FreeTimeEntry.Status.DONE).count(),
+        "report_count": PlaceReport.objects.filter(user=request.user).count(),
+        "review_count": Review.objects.filter(user=request.user, place__is_active=True).count(),
+        "favorite_count": Favorite.objects.filter(user=request.user, place__is_active=True).count(),
+        "upcoming": planned.filter(date__gte=timezone.localdate()).select_related("category", "selected_place")[:3],
+    }
+    return render(request, "accounts/student_dashboard.html", context)
 
 
 @role_required(User.Role.ADMIN)
@@ -73,6 +91,14 @@ def admin_dashboard(request):
     context = {
         "student_count": User.objects.filter(role=User.Role.STUDENT).count(),
         "admin_count": User.objects.filter(role=User.Role.ADMIN).count(),
+        "place_count": Place.objects.count(),
+        "open_report_count": PlaceReport.objects.filter(status=PlaceReport.Status.OPEN).count(),
+        "recent_reviews": Review.objects.select_related("user", "place")[:3],
+        "top_places": Place.objects.filter(is_active=True)
+        .annotate(saves=Count("favorited_by"))
+        .filter(saves__gt=0)
+        .order_by("-saves", "name")[:3],
+        "entry_count": FreeTimeEntry.objects.filter(status=FreeTimeEntry.Status.PLANNED).count(),
         "recent_students": User.objects.filter(role=User.Role.STUDENT).order_by("-date_joined")[:5],
     }
     return render(request, "accounts/admin_dashboard.html", context)

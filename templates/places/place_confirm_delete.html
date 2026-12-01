@@ -1,0 +1,49 @@
+
+{% extends "base.html" %}
+
+{% block title %}Delete Place | GapGo{% endblock %}
+
+{% block content %}
+
+<div class="delete-page">
+
+  <div class="card delete-card">
+
+    <div class="delete-icon">!</div>
+
+    <h1>Delete Place?</h1>
+
+    <p>
+      Are you sure you want to delete
+      <strong class="delete-place-name">{{ place.name }}</strong>?
+    </p>
+
+    <p class="delete-description">
+      This action will remove the place from the GapGo listings.
+    </p>
+
+    <div class="delete-warning">
+      <strong>Important:</strong>
+      Students who chose this place will keep their free time entry,
+      but the place choice will be cleared.
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="delete-actions">
+        <button type="submit" class="btn btn-danger">
+          Yes, Delete Place
+        </button>
+
+        <a class="btn btn-outline" href="{% url 'places:detail' place.pk %}">
+          Cancel
+        </a>
+      </div>
+    </form>
+
+  </div>
+
+</div>
+
+{% endblock %}

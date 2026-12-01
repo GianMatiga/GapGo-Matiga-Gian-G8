@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Place reports | GapGo{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Place reports</h1></div>
+
+<div class="tabs">
+  <a href="?status=open" class="{% if status == 'open' %}active{% endif %}">Open</a>
+  <a href="?status=resolved" class="{% if status == 'resolved' %}active{% endif %}">Resolved</a>
+  <a href="?status=dismissed" class="{% if status == 'dismissed' %}active{% endif %}">Dismissed</a>
+  <a href="?status=all" class="{% if not status %}active{% endif %}">All</a>
+</div>
+
+{% for report in reports %}
+  <div class="card row">
+    <div>
+      <h3>{{ report.place.name }} {% include "reports/_status_badge.html" %}</h3>
+      <p class="muted">{{ report.get_issue_type_display }} &middot; by {{ report.user.username }} &middot; {{ report.created_at|date:"M j, Y" }}</p>
+      <p>{{ report.description|truncatechars:140 }}</p>
+    </div>
+    <div class="row-actions">
+      <a class="btn btn-small" href="{% url 'reports:admin_review' report.pk %}">{% if report.is_open %}Review{% else %}View{% endif %}</a>
+    </div>
+  </div>
+{% empty %}
+  <div class="card"><p class="muted">No reports here.</p></div>
+{% endfor %}
+{% endblock %}

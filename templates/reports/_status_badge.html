@@ -1,0 +1,3 @@
+{% if report.status == "open" %}<span class="badge badge-warn">Open</span>
+{% elif report.status == "resolved" %}<span class="badge">Resolved</span>
+{% else %}<span class="badge badge-off">Dismissed</span>{% endif %}

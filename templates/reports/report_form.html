@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | GapGo{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h2>{{ title }}</h2>
+  <p class="muted">Help keep GapGo accurate. The admin will check your report.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "accounts/_form_fields.html" %}
+    <button type="submit" class="btn">Send report</button>
+    <a class="btn btn-outline" href="{% url 'places:detail' place.pk %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}My reports | GapGo{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>My reports</h1>
+  <a class="btn btn-outline" href="{% url 'places:list' %}">Browse places</a>
+</div>
+
+{% for report in reports %}
+  <div class="card row">
+    <div>
+      <h3><a href="{% url 'places:detail' report.place.pk %}">{{ report.place.name }}</a> {% include "reports/_status_badge.html" %}</h3>
+      <p class="muted">{{ report.get_issue_type_display }} &middot; {{ report.created_at|date:"M j, Y" }}</p>
+      <p>{{ report.description }}</p>
+      {% if report.admin_note %}<p><strong>Admin reply:</strong> {{ report.admin_note }}</p>{% endif %}
+    </div>
+    {% if report.is_open %}
+      <div class="row-actions">
+        <a class="btn btn-outline btn-small" href="{% url 'reports:update' report.pk %}">Edit</a>
+        <a class="btn btn-outline btn-small" href="{% url 'reports:delete' report.pk %}">Delete</a>
+      </div>
+    {% endif %}
+  </div>
+{% empty %}
+  <div class="card">
+    <p class="muted">You have not sent any reports. If a place has wrong details, open it and tap Report a problem.</p>
+    <a class="btn" href="{% url 'places:list' %}">Browse places</a>
+  </div>
+{% endfor %}
+{% endblock %}

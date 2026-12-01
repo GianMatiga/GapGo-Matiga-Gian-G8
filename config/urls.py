@@ -5,6 +5,11 @@ from django.urls import include, path
 
 urlpatterns = [
     path("django-admin/", admin.site.urls),
+    path("places/", include("places.urls")),
+    path("free-time/", include("planner.urls")),
+    path("favorites/", include("favorites.urls")),
+    path("reviews/", include("reviews.urls")),
+    path("reports/", include("reports.urls")),
     path("", include("accounts.urls")),
 ]
 

@@ -1,0 +1,42 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ title }} | GapGo{% endblock %}
+
+{% block content %}
+
+<div class="place-form-page">
+
+  <section class="place-form-header">
+    <h1>{{ title }}</h1>
+    <p>Add or update the information for a GapGo place listing.</p>
+  </section>
+
+  <div class="card place-form-card">
+
+    <div class="place-form-section">
+      <h2>Place Information</h2>
+      <p>Provide the details students need to discover and plan their visits.</p>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% include "accounts/_form_fields.html" %}
+
+      <div class="place-form-actions">
+        <button type="submit" class="btn">
+          Save Place
+        </button>
+
+        <a class="btn btn-outline" href="{% url 'places:list' %}">
+          Cancel
+        </a>
+      </div>
+    </form>
+
+  </div>
+
+</div>
+
+{% endblock %}

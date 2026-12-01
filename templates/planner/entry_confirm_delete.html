@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Delete free time | GapGo{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h2>Delete this free time?</h2>
+  <p class="muted">{{ entry.date|date:"D, M j" }}, {{ entry.start_time|time:"g:i A" }} to {{ entry.end_time|time:"g:i A" }} ({{ entry.category.name }})</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Yes, delete</button>
+    <a class="btn btn-outline" href="{% url 'planner:detail' entry.pk %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}
