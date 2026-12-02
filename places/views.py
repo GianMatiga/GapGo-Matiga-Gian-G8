@@ -2,7 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Avg, Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods
 
 from accounts.decorators import role_required
 from accounts.models import User
@@ -68,10 +68,10 @@ def place_detail(request, pk):
         "can_review": can_review,
     }
     return render(request, "places/place_detail.html", context)
-    return render(request, "places/place_detail.html", {"place": place, "favorite_ids": _favorite_ids(request.user)})
 
 
 @role_required(User.Role.ADMIN)
+@require_http_methods(["GET", "POST"])
 def place_create(request):
     form = PlaceForm(request.POST or None)
     if request.method == "POST":
@@ -86,6 +86,7 @@ def place_create(request):
 
 
 @role_required(User.Role.ADMIN)
+@require_http_methods(["GET", "POST"])
 def place_update(request, pk):
     place = get_object_or_404(Place, pk=pk)
     form = PlaceForm(request.POST or None, instance=place)
@@ -99,6 +100,7 @@ def place_update(request, pk):
 
 
 @role_required(User.Role.ADMIN)
+@require_http_methods(["GET", "POST"])
 def place_delete(request, pk):
     place = get_object_or_404(Place, pk=pk)
     if request.method == "POST":

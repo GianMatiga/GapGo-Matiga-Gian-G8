@@ -97,7 +97,7 @@ Make sure the following are installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR-GITHUB-USERNAME/GapGo-Matiga-Gian-G8.git
+git clone https://github.com/GianMatiga/GapGo-Matiga-Gian-G8.git
 ```
 
 Navigate into the project directory:
@@ -174,6 +174,48 @@ Open the application in your browser:
 http://127.0.0.1:8000/
 ```
 
+## Running Automated Tests
+
+GapGo includes automated tests for the Free-Time Planner's validation, access control, and core operations.
+
+Make sure your virtual environment is activated and your database environment variables are configured.
+
+### Run the Planner Tests
+
+```bash
+python manage.py test planner
+```
+
+To reuse an existing test database when appropriate:
+
+```bash
+python manage.py test planner --keepdb
+```
+
+The planner test suite currently contains 17 tests covering:
+
+- Valid free-time form submissions.
+- Invalid duration and past free-time rejection.
+- Overlapping free-time rejection.
+- Login requirements.
+- Student free-time creation.
+- Protection against viewing, editing, or deleting another student's entries.
+- Admin access restrictions.
+- Updating and deleting one's own entries.
+- Updating free-time status.
+
+### Run Django System Checks
+
+```bash
+python manage.py check
+```
+
+### Check Python Package Dependencies
+
+```bash
+pip check
+```
+
 ## Git Branching Workflow
 
 The project follows a feature-based Git workflow.
@@ -181,26 +223,25 @@ The project follows a feature-based Git workflow.
 | Branch | Purpose |
 |---|---|
 | `main` | Stable and released version |
-| `develop` | Integration branch for completed features |
-| `feature/<feature-name>` | Development branch for individual features |
+| `develop` | Integration branch for completed work |
+| `hardening/<area>` | Security and validation improvements |
+| `test/<area>` | Automated testing work |
 
 ### Development Workflow
 
-1. Create a feature branch from `develop`.
-2. Implement and test the feature.
-3. Commit and push the changes.
-4. Create a Pull Request into `develop`.
-5. Merge the Pull Request after reviewing and testing.
-6. When the project increment is ready, create a Pull Request from `develop` into `main`.
+1. Create a work branch from `develop`.
+2. Implement the assigned changes.
+3. Run the relevant tests and system checks.
+4. Commit and push the changes.
+5. Create a Pull Request into `develop`.
+6. Review and merge the Pull Request after testing.
+7. When the project increment is ready, create a Pull Request from `develop` into `main`.
 
-### Feature Branches in This Increment
+### PD3 Work Branches
 
-- `feature/place-management`
-- `feature/free-time-planner`
-- `feature/favorites`
-- `feature/reviews`
-- `feature/place-reports`
-- `feature/readme-and-security`
+- `hardening/validation-error-handling`
+- `hardening/access-control`
+- `test/core-feature-tests`
 
 ## Repository Structure
 
@@ -220,7 +261,9 @@ GapGo-Matiga-Gian-G8/
 │   ├── planner/
 │   ├── favorites/
 │   ├── reviews/
-│   └── reports/
+│   ├── reports/
+│   ├── 404.html
+│   └── 500.html
 ├── static/
 │   └── css/
 ├── docs/
@@ -242,6 +285,8 @@ Project reports and supporting documentation are stored in the `docs/` directory
 - Keep `.venv/`, `venv/`, `__pycache__/`, and `media/` out of the repository.
 - Passwords are hashed by Django and are never stored in plain text.
 - Use `.env.example` to document required environment variables without exposing their actual values.
+- Keep `DEBUG=False` in production environments.
+- Custom 404 and 500 error pages are provided for production error handling.
 
 ## Developer
 
@@ -251,4 +296,4 @@ Section: G8
 
 ## Repository
 
-[GapGo GitHub Repository](https://github.com/YOUR-GITHUB-USERNAME/GapGo-Matiga-Gian-G8)
+[GapGo GitHub Repository](https://github.com/GianMatiga/GapGo-Matiga-Gian-G8)
