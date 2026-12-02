@@ -1,7 +1,9 @@
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_http_methods
 
 from accounts.decorators import role_required
 from accounts.models import User
@@ -23,11 +25,14 @@ def student_has_visited(user, place):
 
 @student_only
 def my_reviews(request):
-    reviews = Review.objects.filter(user=request.user, place__is_active=True).select_related("place__category")
+    reviews = Review.objects.filter(
+        user=request.user, place__is_active=True
+    ).select_related("place__category")
     return render(request, "reviews/my_reviews.html", {"reviews": reviews})
 
 
 @student_only
+@require_http_methods(["GET", "POST"])
 def review_create(request, place_id):
     place = get_object_or_404(Place, pk=place_id, is_active=True)
     existing = Review.objects.filter(user=request.user, place=place).first()
@@ -52,9 +57,15 @@ def review_create(request, place_id):
 
 
 @student_only
+@require_http_methods(["GET", "POST"])
 def review_update(request, pk):
     # Students can only ever load their own review.
-    review = get_object_or_404(Review.objects.select_related("place"), pk=pk, user=request.user, place__is_active=True)
+    review = get_object_or_404(
+        Review.objects.select_related("place"),
+        pk=pk,
+        user=request.user,
+        place__is_active=True
+    )
     form = ReviewForm(request.POST or None, instance=review)
     if request.method == "POST":
         if form.is_valid():
@@ -63,12 +74,14 @@ def review_update(request, pk):
             return redirect("places:detail", pk=review.place_id)
         messages.error(request, "Please fix the errors below.")
     return render(
-        request, "reviews/review_form.html",
+        request,
+        "reviews/review_form.html",
         {"form": form, "place": review.place, "title": f"Edit your review of {review.place.name}"},
     )
 
 
 @login_required
+@require_http_methods(["GET", "POST"])
 def review_delete(request, pk):
     """Students delete their own review. Admins can delete any review (moderation)."""
     review = get_object_or_404(Review.objects.select_related("place", "user"), pk=pk)

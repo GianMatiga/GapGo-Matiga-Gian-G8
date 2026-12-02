@@ -5,7 +5,7 @@ from django.contrib.auth.views import LoginView
 from django.db.models import Count
 from django.utils import timezone
 from django.shortcuts import redirect, render
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_POST, require_http_methods
 
 from .decorators import role_required
 from .forms import ProfileForm, RegisterForm
@@ -24,6 +24,7 @@ def home(request):
     return render(request, "accounts/home.html")
 
 
+@require_http_methods(["GET", "POST"])
 def register(request):
     if request.user.is_authenticated:
         return redirect(request.user.dashboard_url_name)
@@ -111,6 +112,7 @@ def profile(request):
 
 
 @login_required
+@require_http_methods(["GET", "POST"])
 def profile_edit(request):
     form = ProfileForm(request.POST or None, request.FILES or None, instance=request.user)
     if request.method == "POST":

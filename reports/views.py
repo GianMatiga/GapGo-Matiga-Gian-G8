@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_http_methods
 
 from accounts.decorators import role_required
 from accounts.models import User
@@ -25,6 +26,7 @@ def my_reports(request):
 
 
 @student_only
+@require_http_methods(["GET", "POST"])
 def report_create(request, place_id):
     place = get_object_or_404(Place, pk=place_id, is_active=True)
     form = ReportForm(request.POST or None, instance=PlaceReport(user=request.user, place=place))
@@ -38,6 +40,7 @@ def report_create(request, place_id):
 
 
 @student_only
+@require_http_methods(["GET", "POST"])
 def report_update(request, pk):
     report = _own_report(request, pk)
     if not report.is_open:
@@ -54,6 +57,7 @@ def report_update(request, pk):
 
 
 @student_only
+@require_http_methods(["GET", "POST"])
 def report_delete(request, pk):
     report = _own_report(request, pk)
     if not report.is_open:
@@ -79,6 +83,7 @@ def admin_report_list(request):
 
 
 @admin_only
+@require_http_methods(["GET", "POST"])
 def admin_report_review(request, pk):
     report = get_object_or_404(PlaceReport.objects.select_related("user", "place"), pk=pk)
     form = ReportReviewForm(request.POST or None, instance=report)
