@@ -3150,3 +3150,39 @@ table {
     box-sizing: border-box;
   }
 }
+
+.error-page {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 65vh;
+    padding: 30px 20px;
+}
+
+.error-card {
+    width: 100%;
+    max-width: 480px;
+    padding: 45px 30px;
+    text-align: center;
+    background: #ffffff;
+    border: 1px solid #e5eae8;
+    border-radius: 16px;
+}
+
+.error-card h1 {
+    margin: 0;
+    color: #123b35;
+    font-size: 76px;
+    font-weight: 800;
+}
+
+.error-card h2 {
+    margin: 10px 0;
+    color: #123b35;
+}
+
+.error-card p {
+    margin: 15px 0 25px;
+    color: #64748b;
+    line-height: 1.7;
+}
