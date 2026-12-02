@@ -68,7 +68,6 @@ def place_detail(request, pk):
         "can_review": can_review,
     }
     return render(request, "places/place_detail.html", context)
-    return render(request, "places/place_detail.html", {"place": place, "favorite_ids": _favorite_ids(request.user)})
 
 
 @role_required(User.Role.ADMIN)
