@@ -9,3 +9,8 @@ db.sqlite3
 
 .idea/
 .vscode/
+
+*.log
+.DS_Store
+media/
+staticfiles/

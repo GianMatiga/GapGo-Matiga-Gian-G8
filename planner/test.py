@@ -146,6 +146,82 @@ class PlannerTests(TestCase):
 
         self.assertEqual(response.status_code, 404)
 
+    def test_student_cannot_update_another_students_entry(self):
+        other_entry = FreeTimeEntry.objects.create(
+            user=self.other_student,
+            date=date.today() + timedelta(days=2),
+            start_time=time(13, 0),
+            duration_minutes=60,
+            category=self.category,
+        )
+
+        self.client.login(
+            username="student1",
+            password="TestPassword123!",
+        )
+
+        response = self.client.post(
+            reverse("planner:update", args=[other_entry.pk]),
+            {
+                "date": (date.today() + timedelta(days=3)).isoformat(),
+                "start_time": "14:00",
+                "duration_minutes": 60,
+                "category": self.category.pk,
+                "notes": "Unauthorized update",
+            },
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_student_cannot_delete_another_students_entry(self):
+        other_entry = FreeTimeEntry.objects.create(
+            user=self.other_student,
+            date=date.today() + timedelta(days=2),
+            start_time=time(13, 0),
+            duration_minutes=60,
+            category=self.category,
+        )
+
+        self.client.login(
+            username="student1",
+            password="TestPassword123!",
+        )
+
+        response = self.client.post(
+            reverse("planner:delete", args=[other_entry.pk])
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(
+            FreeTimeEntry.objects.filter(pk=other_entry.pk).exists()
+        )
+
+    def test_unauthenticated_user_cannot_create_entry(self):
+        response = self.client.post(
+            reverse("planner:create"),
+            {},
+        )
+
+        self.assertEqual(response.status_code, 302)
+
+    def test_unauthenticated_user_cannot_update_entry(self):
+        response = self.client.post(
+            reverse("planner:update", args=[self.entry.pk]),
+            {},
+        )
+
+        self.assertEqual(response.status_code, 302)
+
+    def test_unauthenticated_user_cannot_delete_entry(self):
+        response = self.client.post(
+            reverse("planner:delete", args=[self.entry.pk])
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(
+            FreeTimeEntry.objects.filter(pk=self.entry.pk).exists()
+        )
+
     def test_student_cannot_access_admin_entry_list(self):
         self.client.login(
             username="student1",
@@ -154,7 +230,11 @@ class PlannerTests(TestCase):
 
         response = self.client.get(reverse("planner:admin_list"))
 
-        self.assertIn(response.status_code, [302, 403])
+        self.assertRedirects(
+            response,
+            reverse("accounts:student_dashboard"),
+            fetch_redirect_response=False,
+        )
 
     def test_admin_can_access_admin_entry_list(self):
         self.client.login(
@@ -165,6 +245,45 @@ class PlannerTests(TestCase):
         response = self.client.get(reverse("planner:admin_list"))
 
         self.assertEqual(response.status_code, 200)
+
+    def test_student_can_update_own_entry(self):
+        self.client.login(
+            username="student1",
+            password="TestPassword123!",
+        )
+
+        new_date = date.today() + timedelta(days=3)
+
+        response = self.client.post(
+            reverse("planner:update", args=[self.entry.pk]),
+            {
+                "date": new_date.isoformat(),
+                "start_time": "11:00",
+                "duration_minutes": 60,
+                "category": self.category.pk,
+                "notes": "Updated study session",
+            },
+        )
+
+        self.entry.refresh_from_db()
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.entry.date, new_date)
+
+    def test_student_can_delete_own_entry(self):
+        self.client.login(
+            username="student1",
+            password="TestPassword123!",
+        )
+
+        response = self.client.post(
+            reverse("planner:delete", args=[self.entry.pk])
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(
+            FreeTimeEntry.objects.filter(pk=self.entry.pk).exists()
+        )
 
     def test_student_can_mark_entry_as_done(self):
         self.client.login(
