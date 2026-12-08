@@ -26,6 +26,17 @@ https://github.com/GianMatiga/GapGo-Matiga-Gian-G8
 | User Roles | Student and Administrator |
 | Development Status | Completed and Deployed |
 
+## Test Accounts
+
+The following accounts are provided for application evaluation.
+
+| Role | Username | Test Password |
+|---|---|---|
+| Student | [Enter student test username] | [Enter student test password] |
+| Administrator | [Enter administrator test username] | [Enter administrator test password] |
+
+**Note:** These credentials are intended for testing and evaluation only. Do not include personal account passwords, production secrets, or database credentials.
+
 ## Core Features
 
 ### 1. Account Management
@@ -238,21 +249,81 @@ pip check
 
 ## Deployment
 
-GapGo is deployed publicly using Render and uses Supabase PostgreSQL as its database.
-
-| Component | Deployment Configuration |
-|---|---|
-| Application Hosting | Render |
-| Backend | Django |
-| Production Server | Gunicorn |
-| Static Files | WhiteNoise |
-| Database | Supabase PostgreSQL |
-| Production Debug Mode | Disabled (`DEBUG=False`) |
-
-The production application uses environment variables for sensitive configuration values, including database credentials and secret settings.
+GapGo is deployed publicly using Render and uses Supabase PostgreSQL as its production database.
 
 **Live Application:**  
 https://gapgo-matiga-gian-g8.onrender.com/
+
+### Deployment Steps
+
+#### 1. Prepare the Django Application
+- Configure Django for production.
+- Add Gunicorn as the production application server.
+- Configure WhiteNoise for static file serving.
+- Configure production static file settings.
+- Prepare the `build.sh` script for dependency installation, static file collection, and database migrations.
+
+#### 2. Push the Project to GitHub
+- Push the completed deployment configuration to the project's `main` branch.
+- Ensure the repository contains the required deployment files.
+
+#### 3. Create a Render Web Service
+- Connect the GitHub repository: `GianMatiga/GapGo-Matiga-Gian-G8`.
+- Select the `main` branch.
+- Choose Python as the runtime.
+- Select the Free instance.
+- Leave the Root Directory blank.
+
+#### 4. Configure Build and Start Commands
+
+**Build Command:**
+
+```bash
+./build.sh
+```
+
+**Start Command:**
+
+```bash
+gunicorn config.wsgi:application
+```
+
+#### 5. Configure Environment Variables
+- Add the Supabase PostgreSQL connection details.
+- Configure the Django secret key.
+- Set `DEBUG=False`.
+- Configure the allowed host:
+  `gapgo-matiga-gian-g8.onrender.com`
+- Configure the trusted CSRF origin:
+  `https://gapgo-matiga-gian-g8.onrender.com`
+- Enable the required production security settings.
+
+#### 6. Deploy the Application
+- Start the deployment through Render.
+- Allow the build process to install dependencies, collect static files, and apply database migrations.
+- Check the deployment logs for errors.
+
+#### 7. Verify the Deployed Application
+- Open the public deployment link.
+- Check page loading and static files.
+- Test student registration and login.
+- Verify database connectivity.
+- Test Student and Administrator features.
+
+### Deployment Configuration
+
+| Component | Configuration |
+|---|---|
+| Hosting Platform | Render |
+| Repository | GitHub |
+| Deployment Branch | `main` |
+| Runtime | Python |
+| Instance Type | Free |
+| Build Command | `./build.sh` |
+| Start Command | `gunicorn config.wsgi:application` |
+| Database | Supabase PostgreSQL |
+| Static File Handling | WhiteNoise |
+| Production Debug Mode | `False` |
 
 ## Repository Structure
 
@@ -322,6 +393,8 @@ BS Information Technology
 **Section:** G8
 
 **Course:** CSIT 327 – Information Management 2
+
+**Instructor:** Frederick L. Revilleza Jr.
 
 ## Links
 
